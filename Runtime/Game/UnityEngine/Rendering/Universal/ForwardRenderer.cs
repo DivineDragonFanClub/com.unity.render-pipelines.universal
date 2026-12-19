@@ -34,6 +34,9 @@ namespace UnityEngine.Rendering.Universal
 		private DrawObjectsPass m_RenderOpaqueForwardPass;
 		private DrawSkyboxPass m_DrawSkyboxPass;
 		private CopyDepthPass m_CopyDepthPass;
+#if UNITY_EDITOR
+		private SceneViewDepthCopyPass m_SceneViewDepthCopyPass;
+#endif
 		private CopyColorPass m_CopyColorPass;
 		private TransparentSettingsPass m_TransparentSettingsPass;
 		private DrawObjectsPass m_RenderTransparentForwardPass;
@@ -117,6 +120,9 @@ namespace UnityEngine.Rendering.Universal
 			m_ColorGradingLutPass = new ColorGradingLutPass(RenderPassEvent.BeforeRenderingPrepasses, data.postProcessData);
 			m_RenderOpaqueForwardPass = new DrawObjectsPass(URPProfileId.DrawOpaqueObjects, true, RenderPassEvent.BeforeRenderingOpaques, RenderQueueRange.opaque, data.opaqueLayerMask, m_DefaultStencilState, stencilData.stencilReference);
 			m_CopyDepthPass = new CopyDepthPass(RenderPassEvent.AfterRenderingSkybox, m_CopyDepthMaterial);
+#if UNITY_EDITOR
+			m_SceneViewDepthCopyPass = new SceneViewDepthCopyPass(RenderPassEvent.AfterRendering + 9, m_CopyDepthMaterial);
+#endif
 			m_DrawSkyboxPass = new DrawSkyboxPass(RenderPassEvent.BeforeRenderingSkybox);
 			m_CopyColorPass = new CopyColorPass(RenderPassEvent.AfterRenderingSkybox, m_SamplingMaterial, m_BlitMaterial);
 			m_TransparentSettingsPass = new TransparentSettingsPass(RenderPassEvent.BeforeRenderingTransparents, data.shadowTransparentReceive);
@@ -327,6 +333,14 @@ namespace UnityEngine.Rendering.Universal
 				EnqueuePass(m_RenderTransparentForwardPass);
 			}
 			EnqueuePass(m_OnRenderObjectCallbackPass);
+
+#if UNITY_EDITOR
+			if (isSceneViewCamera)
+			{
+				m_SceneViewDepthCopyPass.Setup(m_DepthTexture);
+				EnqueuePass(m_SceneViewDepthCopyPass);
+			}
+#endif
 
 			bool lastCameraInTheStack = cameraData.resolveFinalTarget;
 			bool hasCaptureActions = renderingData.cameraData.captureActions != null && lastCameraInTheStack;

@@ -358,6 +358,14 @@ namespace UnityEngine.Rendering.Universal.Custom
 			EnqueuePass(m_TransparentsLayerPass0);
 			EnqueuePass(m_TransparentsLayerPass1);
 
+#if UNITY_EDITOR
+			if (isSceneViewCamera)
+			{
+				m_SceneViewDepthCopyPass.Setup(m_DepthTexture);
+				EnqueuePass(m_SceneViewDepthCopyPass);
+			}
+#endif
+
 			bool lastCameraInTheStack = cameraData.resolveFinalTarget;
 			bool customBlurEnabled;
 			int customBlurTimes;
@@ -411,13 +419,6 @@ namespace UnityEngine.Rendering.Universal.Custom
 			m_FinalBlitPass.Setup(cameraTargetDescriptor, sourceForFinalPass);
 			m_FinalBlitPass.SetCustomFinalMonoColorToResult(finalMonoColor, finalMonoColorRate);
 			EnqueuePass(m_FinalBlitPass);
-#if UNITY_EDITOR
-                if (isSceneViewCamera)
-                {
-                    m_SceneViewDepthCopyPass.Setup(m_DepthTexture);
-                    EnqueuePass(m_SceneViewDepthCopyPass);
-                }
-#endif
 		}
 
 		public override void SetupLights(ScriptableRenderContext context, ref RenderingData renderingData)
