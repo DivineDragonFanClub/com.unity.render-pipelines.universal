@@ -71,7 +71,7 @@ namespace UnityEngine.Rendering.Universal.Custom.Internal
 					cmd.DrawMesh(RenderingUtils.fullscreenMesh, Matrix4x4.identity, m_CopyDepthMaterial);
 					context.ExecuteCommandBuffer(cmd);
 					cmd.Clear();
-					cmd.SetGlobalTexture("__Depth", m_DepthHandle.Identifier());
+					cmd.SetGlobalTexture("_Depth", m_DepthHandle.Identifier());
 					if (preDepthAttachment.id == -1)
 					{
 						cmd.SetRenderTarget(m_DecalShadowHandle.Identifier(), preColorAttachment.Identifier());
@@ -89,7 +89,7 @@ namespace UnityEngine.Rendering.Universal.Custom.Internal
 				}
 
 				cmd.SetGlobalTexture("_DecalOcclusionBuffer", m_DecalShadowHandle.Identifier());
-				cmd.SetGlobalVector("__DecalOcclusionParams", new Vector4(m_OcclusionBlackToAlbedo, m_OcclusionStrength, 0f, 0f));
+				cmd.SetGlobalVector("_DecalOcclusionParams", new Vector4(m_OcclusionBlackToAlbedo, m_OcclusionStrength, 0f, 0f));
 				if (preDepthAttachment.id == -1)
 				{
 					cmd.SetRenderTarget(preColorAttachment.Identifier());
